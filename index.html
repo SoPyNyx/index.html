@@ -1433,19 +1433,6 @@ layout();sum();
 #rd.show ~ #snb,#rd.show ~ #msgb{display:none}
 </style>
 <script>
-/* رسايل محمد اليومية: عدّل أو زوّد أي رسالة هنا، كل يوم بتظهر واحدة */
-var MSGS=[
-"صباح الخير يا سونسون. عارف إن المذاكرة ساعات بتبقى تقيلة، بس إنتي قدها. ابدئي النهارده وسيبي الباقي ييجي واحدة واحدة.",
-"إزيك النهارده؟ لو مش في المود، ذاكري نص ساعة بس وشوفي. غالبًا البداية هي أصعب حتة.",
-"حبيت أقولك إن تعبك باين ومقدّر، حتى لو النتيجة لسه ما ظهرتش.",
-"متشيليش هم المنهج كله مرة واحدة. ركزي في درس النهارده، وبكرة ليه وقته.",
-"لو حاجة قفلت معاكي، سيبيها شوية وارجعيلها. مش لازم كل حاجة تتفهم من أول مرة.",
-"خدي بالك من نفسك وإنتي بتذاكري. كلي كويس ونامي كويس، ده مش تضييع وقت.",
-"لو امبارح ما مشيش زي ما كنتي عايزة، عادي جدًا. النهارده يوم جديد.",
-"فاكرة كل مرة قلتي مش هعرف وعرفتي؟ دي كمان هتعدي.",
-"اعملي اللي عليكي وسيبي الباقي على ربنا. وأنا بدعيلك.",
-"لو خلصتي حاجة النهارده، حتى لو صغيرة، افرحي بيها. إنتي تستاهلي."
-];
 /* جولة الشرح */
 (function(){
 var K="bac2_v4_guide",MK="bac2_v1_msg";
@@ -1453,11 +1440,6 @@ function q(s){return document.querySelector(s)}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-function message(){if($("msg"))return;var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
-  var o=document.createElement("div");o.id="msg";o.innerHTML='<div class="bx" role="dialog" aria-label="رسالة اليوم"><h2>💌 رسالة من محمد</h2><p></p><button class="go">وصلت 💜</button></div>';
-  o.querySelector("p").textContent=MSGS[n%MSGS.length];
-  o.addEventListener("click",function(e){e.stopPropagation();if(e.target.closest("button")){o.remove();put(MK,today())}});
-  o.addEventListener("keydown",function(e){e.stopPropagation()});document.body.appendChild(o);o.querySelector("button").focus()}
 function card(t){return [].filter.call(document.querySelectorAll("#dk .dc h3"),function(h){return h.textContent.indexOf(t)>-1}).map(function(h){return h.closest(".dc")})[0]}
 function lib(){if(q("#dk.open"))q('#dk [data-q="lib"]').click();else if(q("#pn.open"))q("#back").click()}
 function subject(){if(!q("#pn.open"))q("#shelf").firstElementChild.click()}
@@ -1473,7 +1455,6 @@ var P=[
 ["👩‍🏫 دروسك","اختاري المادة واليوم والساعة، وبعدين دوسي «ضيف».",desk,function(){return card("دروسي")}],
 ["✨ ظبّطلي اليوم","دوسي الزرار ده وجاوبي على الأسئلة، وهو هيرتبلك يومك.",desk,function(){return q('#dk [data-q="plan"]')}],
 ["📊 لوحة الشهر","من هنا تشوفي تعبك طول الشهر.",desk,function(){return q('#dk [data-q="tabm"]')}],
-["💌 رسالتك","كل يوم هتلاقي رسالة جديدة. تقدري تقريها تاني من هنا.",lib,function(){return q("#msgb")}],
 ["🦉 لو نسيتي","دوسي هنا وهنشرح لك من الأول.\nمحمد عملك المكتبة دي عشان تستفيدي منها. بالتوفيق!",lib,function(){return q("#snb")}]
 ];
 function guide(){
@@ -1496,7 +1477,7 @@ function guide(){
       else{x=(W-bw)/2;y=H-bh-8}
     }else ring.style.cssText="left:50%;top:50%;width:0;height:0;border:0";
     box.style.left=x+"px";box.style.top=y+"px";arrow.textContent=a;arrow.style.left=ax+"px";arrow.style.top=ay+"px";box.style.visibility="visible"}
-  function close(){clearTimeout(timer);removeEventListener("resize",place);[block,ring,arrow,box].forEach(function(o){o.remove()});lib();put(K,"1");if(get(MK)!==today())message()}
+  function close(){clearTimeout(timer);removeEventListener("resize",place);[block,ring,arrow,box].forEach(function(o){o.remove()});lib();put(K,"1")}
   function show(){
     box.innerHTML='<h2>'+P[i][0]+'</h2><p>'+P[i][1]+'</p><div class="nv"><button data-s="'+(i?"back":"close")+'">'+(i?"رجوع":"تخطي")+'</button><small>'+(i+1)+' / '+P.length+'</small><button class="go" data-s="next">'+(i==P.length-1?"يلا نبدأ ✨":"التالي")+'</button></div>';
     box.style.visibility="hidden";arrow.textContent="";P[i][2]();clearTimeout(timer);
@@ -1505,8 +1486,8 @@ function guide(){
     if(s=="close")close();else if(s=="back"){i--;show()}else if(i<P.length-1){i++;show()}else close()});
   addEventListener("resize",place);show()}
 function button(id,text,fn){var b=document.createElement("button");b.id=id;b.textContent=text;b.addEventListener("click",fn);document.body.appendChild(b)}
-button("snb","🦉 التعليمات",guide);button("msgb","💌 رسالة محمد",message);
-if(!get(K))guide();else if(get(MK)!==today())message();
+button("snb","🦉 التعليمات",guide);
+if(!get(K))guide();
 })();
 </script>
 <style>
@@ -1796,29 +1777,6 @@ pg=function(){var i=HS,p=cnt(i,"l")/(tot(i)||1),t=bk(i).rows+nles(i);
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-shut]");if(!t)return;var b=bk(HS);b.shut[t.dataset.shut]=!b.shut[t.dataset.shut];save();lc()});
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-add]");if(t)bk(HS).shut[t.dataset.add]=false},true);
 sum();
-})();
-</script>
-<style>
-#mw{position:fixed;inset:0;z-index:100000;display:flex;justify-content:center;align-items:flex-start;padding:24px 14px;overflow:auto;background:rgba(20,10,30,.6);direction:rtl;font:600 15px/1.9 Cairo,sans-serif;color:#2f2a45}
-#mw>div{width:min(440px,100%);background:#fffcf6;border-radius:22px;padding:22px;animation:mwin .5s cubic-bezier(.2,1.2,.4,1)}
-@keyframes mwin{from{transform:translateY(-110vh)}}
-@media(prefers-reduced-motion:reduce){#mw>div{animation:none}}
-#mw h2{margin:0 0 8px;font-size:20px}#mw ol{padding-inline-start:20px}
-#mw button{font:700 15px Cairo,sans-serif;border:0;border-radius:999px;padding:10px 20px;margin-inline-end:8px;background:#efe6fa;color:#2f2a45;cursor:pointer}
-#mw button.go{background:#7782b4;color:#fff}
-</style>
-<script>
-(function(){
-var K="myLibraryWelcomeMohamed1";
-try{if(localStorage.getItem(K))return}catch(e){}
-var w=document.createElement("div");w.id="mw";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
-w.innerHTML='<div><h2>💌 تم التعديل من محمد</h2><p>وتم إضافة «✨ المدرّسة الذكية» علشان تشرحلك أي حاجة في المذاكرة.</p><button class="go">يلا اشرحلي</button><button class="no">بعدين</button></div>';
-function done(){try{localStorage.setItem(K,"1")}catch(e){}w.remove()}
-w.addEventListener("click",function(e){var c=e.target.classList;
-  if(c.contains("no")||c.contains("ok"))return done();
-  if(c.contains("go")){w.firstChild.innerHTML='<h2>تستخدميها إزاي؟</h2><ol><li>افتحي كتاب المادة، وقلّبي الصفحة لحد ملفاتك.</li><li>دوسي «✨ المدرّسة الذكية».</li><li>أول مرة بس: حطي مفتاح Gemini واحفظيه.</li><li>اختاري حتة أو الصفحة كلها.</li><li>دوسي «اشرحي» أو اكتبي سؤالك.</li></ol><button class="go ok">فهمت</button>';w.querySelector(".ok").focus()}});
-w.addEventListener("keydown",function(e){e.stopPropagation();if(e.key=="Escape")done()});
-document.body.appendChild(w);w.querySelector(".go").focus();
 })();
 </script>
 </body>

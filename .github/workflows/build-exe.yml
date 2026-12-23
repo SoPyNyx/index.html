@@ -1,0 +1,42 @@
+name: build-exe
+on: workflow_dispatch
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: create app
+        shell: bash
+        run: |
+          mkdir app && cd app
+          URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          URL="${URL/github.io\/${GITHUB_REPOSITORY_OWNER}.github.io\//github.io/}"
+          cat > main.js <<JS
+          const { app, BrowserWindow, shell } = require("electron");
+          app.whenReady().then(() => {
+            const w = new BrowserWindow({ width: 1280, height: 800, autoHideMenuBar: true });
+            w.maximize();
+            w.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.startsWith("https://")) shell.openExternal(url);
+              return { action: "deny" };
+            });
+            w.loadURL("$URL");
+          });
+          app.on("window-all-closed", () => app.quit());
+          JS
+          cat > package.json <<'JSON'
+          { "name": "maktabty", "version": "1.0.0", "main": "main.js", "author": "Mohamed",
+            "build": { "appId": "com.mohamed.maktabty", "productName": "مكتبتي",
+              "win": { "target": "nsis", "icon": "icon.png" },
+              "nsis": { "artifactName": "Maktabty-Setup.exe", "createDesktopShortcut": true } } }
+          JSON
+          cp ../icon-512.png icon.png
+          npm install -D electron@latest electron-builder@latest
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Maktabty-Setup
+          path: app/dist/Maktabty-Setup.exe
